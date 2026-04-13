@@ -1,57 +1,60 @@
-const data = JSON.parse(localStorage.getItem("data")) || [];
+const data = JSON.parse(localStorage.getItem("data") || "[]");
+
 function addTodo() {
   const todo = document.getElementById("inp").value;
+
   if (todo.trim() === "") {
-    alert("Enter Todo");
+    alert("Enter Your todo first..");
     return;
   }
 
   data.push(todo);
+
   localStorage.setItem("data", JSON.stringify(data));
+
   document.getElementById("inp").value = "";
-  displayTodo();
+  display();
 }
 
-function displayTodo() {
+function display() {
   const pE = document.getElementById("ul");
   pE.innerHTML = "";
 
-  data.forEach((arr, index) => {
-    const checkBox = document.createElement('input')
-    checkBox.type = 'checkbox'
-
-
+  data.forEach((value, index) => {
     const li = document.createElement("li");
-    const span = document.createElement("span")
-    span.textContent = arr;
-    const editBtn = document.createElement("button");
-    editBtn.textContent = "Edit";
-    editBtn.onclick = function () {
-      const newData = prompt("Enter Data:", data[index]);
-      if (newData !== "") {
+
+    const span = document.createElement("span");
+    span.textContent = value;
+
+    const edit = document.createElement("button");
+    edit.textContent = "Edit";
+
+    const del = document.createElement("button");
+    del.textContent = "Delete";
+
+    // EDIT
+    edit.onclick = function () {
+      const newData = prompt("Enter your todo", value);
+
+      if (newData && newData.trim() !== "") {
         data[index] = newData;
         localStorage.setItem("data", JSON.stringify(data));
-        displayTodo();
-      } else {
-        alert('Empty Task not accepted')
-        return
+        display();
       }
     };
-    const delBtn = document.createElement("button");
-    delBtn.textContent = "Delete";
-    delBtn.onclick = function () {
+
+    // DELETE
+    del.onclick = function () {
       data.splice(index, 1);
       localStorage.setItem("data", JSON.stringify(data));
-      displayTodo();
+      display();
     };
-    li.appendChild(checkBox)
-    li.appendChild(span)
-    li.appendChild(editBtn);
-    li.appendChild(delBtn);
+
+    li.appendChild(span);
+    li.appendChild(edit);
+    li.appendChild(del);
     pE.appendChild(li);
-
   });
-
 }
 
-window.onload = displayTodo;
+window.onload = display;
